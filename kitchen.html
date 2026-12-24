@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Showarma Time — Kitchen Staff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F8F6;
+      --white: #FFFFFF;
+      --border: #E6E8E4;
+      --text: #1F2120;
+      --muted: #70757A;
+      --green: #264F36;
+      --green-btn: #1D8348;
+      --amber-bg: #FEF5E7;
+      --amber-txt: #B9770E;
+      --blue-bg: #EBF5FB;
+      --blue-txt: #1F618D;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP BAR */
+    .k-header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .k-brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--green);
+    }
+
+    .k-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .k-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .conn-badge {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #FEF5E7;
+      color: #B9770E;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .conn-badge.live {
+      background: #EAFAF1;
+      color: #1D8348;
+    }
+
+    .conn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .sound-btn {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sound-btn.on {
+      background: var(--text);
+      color: var(--white);
+      border-color: var(--text);
+    }
+
+    /* STATION FILTER BAR */
+    .station-bar {
+      background: var(--white);
+      padding: 10px 14px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .station-bar::-webkit-scrollbar { display: none; }
+
+    .st-pill {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .st-pill.active {
+      background: var(--green);
+      color: var(--white);
+      border-color: var(--green);
+    }
+
+    /* ORDERS GRID */
+    .k-main {
+      flex: 1;
+      padding: 16px;
+    }
+
+    .k-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 640px) {
+      .k-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 980px) {
+      .k-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .k-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    .k-card-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .k-token {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .k-time {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .k-type {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .k-type.eatin { background: var(--blue-bg); color: var(--blue-txt); }
+    .k-type.takeaway { background: var(--amber-bg); color: var(--amber-txt); }
+
+    .k-items {
+      padding: 10px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .k-item-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .k-item-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .k-item-img {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: #F3F4F2;
+    }
+
+    .k-item-name {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .k-item-var {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #B9770E;
+      margin-top: 2px;
+    }
+
+    .k-qty-box {
+      background: var(--text);
+      color: var(--white);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .k-ready-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      background: var(--green-btn);
+      color: var(--white);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+    }
+    .k-ready-btn:active {
+      opacity: 0.9;
+    }
+
+    .k-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 70px 20px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="k-header">
+    <div>
+      <div class="k-brand-sub">Showarma Time</div>
+      <h1 class="k-title">Kitchen Screen</h1>
+    </div>
+
+    <div class="k-controls">
+      <div id="connBadge" class="conn-badge">
+        <span class="conn-dot"></span>
+        <span>Connecting</span>
+      </div>
+      <button id="soundBtn" class="sound-btn on" onclick="KitchenApp.toggleSound()">Sound ON</button>
+    </div>
+  </header>
+
+  <nav id="stationBar" class="station-bar"></nav>
+
+  <main class="k-main">
+    <div id="kitchenGrid" class="k-grid"></div>
+  </main>
+
+  <!-- FIREBASE SDK -->
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-database-compat.js"></script>
+
+  <!-- MODULES -->
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/sync.js"></script>
+  <script defer src="js/kitchen.js"></script>
+
+</body>
+</html>
