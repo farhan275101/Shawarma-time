@@ -1,5 +1,5 @@
 /* =========================================================
-   SHOWARMA TIME — KITCHEN PWA, LOUD BELL & NOTIFICATIONS
+   SHOWARMA TIME — KITCHEN PWA, LOUD BELL & INDEXEDDB SYNC
 ========================================================= */
 
 window.KitchenApp = (function () {
@@ -12,7 +12,6 @@ window.KitchenApp = (function () {
   let deferredPrompt = null;
   let bellAudio = null;
 
-  // Build crisp dual-tone WAV chime in memory (works reliably on Android)
   function createBellAudio() {
     try {
       const sampleRate = 22050;
@@ -109,10 +108,6 @@ window.KitchenApp = (function () {
       playBell();
     }
   }
-
-  // =========================================================
-  // PWA INSTALL & ANDROID NOTIFICATIONS
-  // =========================================================
 
   function registerSW() {
     if ('serviceWorker' in navigator) {
@@ -236,7 +231,6 @@ window.KitchenApp = (function () {
     } catch (e) {}
   }
 
-  // Keep Firebase alive if mobile network flickers
   function startConnectionWatchdog() {
     setInterval(() => {
       if (typeof firebase !== 'undefined' && firebase.apps.length) {
@@ -246,10 +240,6 @@ window.KitchenApp = (function () {
       }
     }, 15000);
   }
-
-  // =========================================================
-  // STATIONS & ORDERS
-  // =========================================================
 
   function renderStations() {
     const bar = document.getElementById('stationBar');
@@ -372,7 +362,7 @@ window.KitchenApp = (function () {
     SyncModule.markStationReady(orderId, selectedStation);
   }
 
-  function init() {
+  function startKitchen() {
     registerSW();
     setupInstallPrompt();
     updateNotifyBtn();
@@ -380,7 +370,6 @@ window.KitchenApp = (function () {
     keepScreenAwake();
     startConnectionWatchdog();
 
-    // Unlock audio on first touch anywhere
     document.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
 
     document.addEventListener('visibilitychange', () => {
@@ -404,6 +393,14 @@ window.KitchenApp = (function () {
       allOrders = orders;
       renderOrders();
     });
+  }
+
+  function init() {
+    if (window.Storage && Storage.ready) {
+      Storage.ready().then(startKitchen);
+    } else {
+      startKitchen();
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);
