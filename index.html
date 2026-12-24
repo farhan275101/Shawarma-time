@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Showarma Time — POS &amp; Hisab System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="app-root">
+
+  <!-- ==========================================
+       MODE 1: COUNTER / STAFF KIOSK VIEW
+  =========================================== -->
+  <div id="counterView" class="view active">
+
+    <!-- SCREEN 1: EAT IN / TAKE AWAY -->
+    <section id="welcomeScreen" class="welcome-screen">
+      <button class="owner-corner-btn" onclick="App.openPinModal()">Owner Hisab</button>
+
+      <div class="brand-pill">Showarma Time</div>
+      <h1 class="welcome-heading">Where would you like to eat?</h1>
+
+      <div class="eat-grid">
+        <div class="eat-card" onclick="OrderModule.startOrder('Eat In')">
+          <svg width="68" height="68" viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="44" width="48" height="6" rx="3" fill="#C8232C" />
+            <rect x="16" y="18" width="12" height="24" rx="2" fill="#264F36" />
+            <path d="M22 10v8" stroke="#1F1F1F" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M32 34c0-5 4-8 10-8s10 3 10 8H32z" fill="#FFBC0D" />
+            <rect x="31" y="34" width="22" height="4" rx="2" fill="#6F4E37" />
+            <rect x="32" y="38" width="20" height="4" rx="2" fill="#FFBC0D" />
+          </svg>
+          <span class="eat-title">Eat In</span>
+        </div>
+
+        <div class="eat-card" onclick="OrderModule.startOrder('Take Away')">
+          <svg width="68" height="68" viewBox="0 0 64 64" fill="none">
+            <path d="M18 18h28l4 34H14l4-34z" fill="#B88B58" />
+            <path d="M24 18v-4a8 8 0 0116 0v4" stroke="#6F4E37" stroke-width="3" stroke-linecap="round" />
+            <path d="M25 32c2-4 5-4 7 0 2-4 5-4 7 0" stroke="#FFBC0D" stroke-width="3.5" stroke-linecap="round" />
+          </svg>
+          <span class="eat-title">Take Away</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: MAIN KIOSK MENU & BILLING -->
+    <section id="kioskScreen" class="kiosk-screen">
+      <div class="kiosk-body">
+        <aside id="kioskSidebar" class="sidebar"></aside>
+        <main id="kioskStage" class="stage"></main>
+      </div>
+
+      <footer class="kiosk-footer">
+        <div class="footer-top">
+          <div class="bag-wrap">
+            <div class="bag-icon">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0" />
+              </svg>
+              <span id="bagCount" class="bag-badge">0</span>
+            </div>
+            <div>
+              <div id="footerTotal" class="footer-total">Rs 0</div>
+              <div id="footerModeTag" class="footer-sub">Eat In</div>
+            </div>
+          </div>
+
+          <button class="btn-soft-sm" onclick="App.openPinModal()">Owner Hisab</button>
+        </div>
+
+        <div class="footer-actions">
+          <button class="btn-outline" onclick="OrderModule.startOver()">Start Over</button>
+          <button id="viewOrderBtn" class="btn-primary" onclick="OrderModule.openCartModal()" disabled>View Order</button>
+        </div>
+      </footer>
+    </section>
+
+  </div>
+
+  <!-- ==========================================
+       MODE 2: OWNER HISAB-KITAB VIEW
+  =========================================== -->
+  <div id="ownerView" class="view owner-view">
+    <header class="owner-header">
+      <div>
+        <div class="owner-kicker">Showarma Time</div>
+        <h2 class="owner-title">Owner Hisab-Kitab</h2>
+      </div>
+      <button class="btn-primary-sm" onclick="App.switchToCounter()">Back to Counter</button>
+    </header>
+
+    <nav class="owner-tabs" id="ownerTabs">
+      <button class="owner-tab active" data-tab="hisab" onclick="App.openOwnerTab('hisab')">Pura Hisab</button>
+      <button class="owner-tab" data-tab="sales" onclick="App.openOwnerTab('sales')">Sale Report</button>
+      <button class="owner-tab" data-tab="expense" onclick="App.openOwnerTab('expense')">Saman Kharch</button>
+      <button class="owner-tab" data-tab="salary" onclick="App.openOwnerTab('salary')">Staff Salary</button>
+      <button class="owner-tab" data-tab="menu" onclick="App.openOwnerTab('menu')">Menu &amp; Backup</button>
+    </nav>
+
+    <div class="owner-content">
+
+      <!-- TAB 1: PURA HISAB (PROFIT / LOSS SUMMARY) -->
+      <section id="tab-hisab" class="owner-tab-pane active">
+        <div class="card">
+          <div class="preset-row">
+            <button class="preset-btn active" onclick="HisabModule.setPreset('today', this)">Aaj (Today)</button>
+            <button class="preset-btn" onclick="HisabModule.setPreset('month', this)">Is Mahine</button>
+            <button class="preset-btn" onclick="HisabModule.setPreset('all', this)">All Time</button>
+          </div>
+          <div class="date-range-row">
+            <input type="date" id="hisabFrom" class="input" />
+            <input type="date" id="hisabTo" class="input" />
+            <button class="btn-dark-sm" onclick="HisabModule.render()">Dekhein</button>
+          </div>
+        </div>
+
+        <div id="hisabSummaryCards" class="summary-grid"></div>
+        <div id="hisabBreakdown" class="card"></div>
+      </section>
+
+      <!-- TAB 2: DATE-WISE SALE REPORT -->
+      <section id="tab-sales" class="owner-tab-pane">
+        <div class="card">
+          <div class="date-range-row">
+            <input type="date" id="salesFrom" class="input" />
+            <input type="date" id="salesTo" class="input" />
+            <select id="salesPayFilter" class="input" onchange="SalesModule.render()">
+              <option value="all">All Pay</option>
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+            </select>
+          </div>
+          <button class="btn-dark-sm" style="width:100%; margin-top:8px;" onclick="SalesModule.render()">Date Filter Lagayein</button>
+        </div>
+
+        <div id="salesStats" class="summary-grid"></div>
+        <div id="salesList"></div>
+      </section>
+
+      <!-- TAB 3: SAMAN KHARCH (EXPENSES) -->
+      <section id="tab-expense" class="owner-tab-pane">
+        <div class="card">
+          <h3 class="card-heading">Naya Saman Kharch Likhein</h3>
+          <div class="form-grid">
+            <input type="date" id="expDate" class="input" />
+            <select id="expCat" class="input">
+              <option value="Chicken / Meat">Chicken / Meat</option>
+              <option value="Sabzi / Masale">Sabzi / Masale</option>
+              <option value="Gas / Bijli">Gas / Bijli</option>
+              <option value="Oil / Maida / Kirana">Oil / Maida / Kirana</option>
+              <option value="Cold Drink / Stock">Cold Drink / Stock</option>
+              <option value="Packing / Box">Packing / Box</option>
+              <option value="Other Kharch">Other Kharch</option>
+            </select>
+          </div>
+          <input type="text" id="expTitle" class="input" placeholder="Kya saman aaya? (e.g. 20kg Chicken)" />
+          <div class="form-grid">
+            <input type="number" id="expAmount" class="input" placeholder="Kitna Paisa (Rs)" />
+            <select id="expPay" class="input">
+              <option value="Cash">Cash Diya</option>
+              <option value="UPI">UPI / Online</option>
+            </select>
+          </div>
+          <button class="btn-primary" style="width:100%;" onclick="ExpenseModule.addExpense()">Kharch Save Karein</button>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <h3 class="card-heading" style="margin:0;">Kharch History</h3>
+            <span id="expTotalBadge" class="badge-red">Rs 0</span>
+          </div>
+          <div class="date-range-row" style="margin-bottom:12px;">
+            <input type="date" id="expFrom" class="input" />
+            <input type="date" id="expTo" class="input" />
+            <button class="btn-dark-sm" onclick="ExpenseModule.render()">Filter</button>
+          </div>
+          <div id="expenseList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: STAFF SALARY -->
+      <section id="tab-salary" class="owner-tab-pane">
+        <div class="card">
+          <h3 class="card-heading">Staff Add Karein</h3>
+          <div class="form-grid">
+            <input type="text" id="staffNameInput" class="input" placeholder="Staff ka Naam" />
+            <input type="text" id="staffRoleInput" class="input" placeholder="Kaam (Cook / Helper)" />
+          </div>
+          <div class="form-grid">
+            <input type="number" id="staffMonthlyInput" class="input" placeholder="Monthly Salary (Rs)" />
+            <button class="btn-dark-sm" onclick="SalaryModule.addStaff()">+ Add Staff</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-heading">Salary / Advance Dein</h3>
+          <div class="form-grid">
+            <select id="salStaffSelect" class="input"></select>
+            <select id="salType" class="input">
+              <option value="Salary">Monthly Salary</option>
+              <option value="Advance">Advance / Kharchi</option>
+              <option value="Bonus">Bonus / Overtime</option>
+            </select>
+          </div>
+          <div class="form-grid">
+            <input type="date" id="salDate" class="input" />
+            <input type="number" id="salAmount" class="input" placeholder="Kitna Diya (Rs)" />
+          </div>
+          <div class="form-grid">
+            <input type="text" id="salNote" class="input" placeholder="Note (Optional)" />
+            <select id="salPayMode" class="input">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+            </select>
+          </div>
+          <button class="btn-primary" style="width:100%;" onclick="SalaryModule.paySalary()">Payment Save Karein</button>
+        </div>
+
+        <div class="card">
+          <h3 class="card-heading">Staff-Wise Summary</h3>
+          <div id="staffSummaryList"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <h3 class="card-heading" style="margin:0;">Kisko Kab Diya (History)</h3>
+            <span id="salTotalBadge" class="badge-red">Rs 0</span>
+          </div>
+          <div class="date-range-row" style="margin-bottom:12px;">
+            <input type="date" id="salFrom" class="input" />
+            <input type="date" id="salTo" class="input" />
+            <button class="btn-dark-sm" onclick="SalaryModule.render()">Filter</button>
+          </div>
+          <div id="salaryHistoryList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MENU MANAGER & BACKUP -->
+      <section id="tab-menu" class="owner-tab-pane">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:12px;">
+            <h3 class="card-heading" style="margin:0;">Menu Manage Karein</h3>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-soft-sm" onclick="MenuModule.openAddModal('category')">+ Category</button>
+              <button class="btn-primary-sm" onclick="MenuModule.openAddModal('item')">+ Item</button>
+            </div>
+          </div>
+          <div id="ownerMenuManager"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-heading">Data Backup &amp; Security</h3>
+          <div class="form-grid" style="margin-bottom:12px;">
+            <button class="btn-dark-sm" onclick="Storage.exportBackup()">Backup Download Karein</button>
+            <label class="btn-soft-sm" style="text-align:center; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+              Backup Restore Karein
+              <input type="file" accept=".json" style="display:none;" onchange="Storage.importBackup(event)" />
+            </label>
+          </div>
+          <div class="form-grid">
+            <input type="password" id="newPinInput" maxlength="4" class="input" placeholder="Naya 4-digit PIN" />
+            <button class="btn-soft-sm" onclick="App.changePin()">PIN Badlein</button>
+          </div>
+          <p style="font-size:12px; color:#6F7378; margin-top:8px;">Default Owner PIN: <strong>1234</strong></p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ==========================================
+     MODALS (PIN, ADD MENU, CART, RECEIPT SLIP)
+=========================================== -->
+
+<!-- OWNER PIN MODAL -->
+<div id="pinModal" class="modal-bg" onclick="if(event.target===this) App.closeModal('pinModal')">
+  <div class="modal-sheet">
+    <h3 class="modal-title">Owner Hisab PIN</h3>
+    <p class="modal-sub">4-digit PIN daalein (Default: 1234)</p>
+    <input type="password" id="pinInput" maxlength="4" inputmode="numeric" class="input pin-input" placeholder="••••" />
+    <div class="form-grid">
+      <button class="btn-outline" onclick="App.closeModal('pinModal')">Cancel</button>
+      <button class="btn-primary" onclick="App.verifyPin()">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CATEGORY / ITEM MODAL -->
+<div id="addMenuModal" class="modal-bg" onclick="if(event.target===this) App.closeModal('addMenuModal')">
+  <div class="modal-sheet">
+    <h3 id="addMenuTitle" class="modal-title">Add Menu Item</h3>
+
+    <label class="upload-box">
+      <img id="menuPhotoPreview" src="" alt="Preview" class="upload-thumb" />
+      <div>
+        <div style="font-size:13.5px; font-weight:700;">Gallery se Photo Chunein</div>
+        <div style="font-size:11.5px; color:#6F7378;">Touch karke photo upload karein</div>
+      </div>
+      <input type="file" accept="image/*" style="display:none;" onchange="MenuModule.handlePhoto(event)" />
+    </label>
+
+    <div id="addMenuCatRow">
+      <select id="addMenuCatSelect" class="input"></select>
+    </div>
+
+    <input type="text" id="addMenuName" class="input" placeholder="Naam likhein" />
+
+    <div id="addMenuItemFields">
+      <input type="number" id="addMenuPrice" class="input" placeholder="Rate Rs (Without GST)" />
+      <div class="filter-row" style="margin-bottom:14px;">
+        <button id="menuDietNonVeg" class="filter-pill active" type="button" onclick="MenuModule.setDiet('nonveg')">Non-Veg</button>
+        <button id="menuDietVeg" class="filter-pill" type="button" onclick="MenuModule.setDiet('veg')">Veg</button>
+      </div>
+    </div>
+
+    <button class="btn-primary" style="width:100%;" onclick="MenuModule.saveMenuEntry()">Save Karein</button>
+  </div>
+</div>
+
+<!-- CART / BILL MODAL (WITHOUT GST) -->
+<div id="cartModal" class="modal-bg" onclick="if(event.target===this) App.closeModal('cartModal')">
+  <div class="modal-sheet">
+    <div class="row-between" style="margin-bottom:12px;">
+      <h3 class="modal-title" style="margin:0;">Order Bill (<span id="cartOrderType">Eat In</span>)</h3>
+      <button class="btn-text-red" onclick="OrderModule.clearCart()">Clear</button>
+    </div>
+
+    <div id="cartItemsWrap" class="cart-list"></div>
+
+    <div class="filter-row" style="margin:12px 0;">
+      <button class="filter-pill active" data-pay="Cash" onclick="OrderModule.setPayMode('Cash', this)">Cash</button>
+      <button class="filter-pill" data-pay="UPI" onclick="OrderModule.setPayMode('UPI', this)">UPI / QR</button>
+    </div>
+
+    <div class="row-between" style="font-size:18px; font-weight:800; margin-bottom:14px;">
+      <span>Total (Normal Bill)</span>
+      <span id="cartModalTotal">Rs 0</span>
+    </div>
+
+    <button class="btn-primary" style="width:100%;" onclick="OrderModule.confirmOrder()">Confirm &amp; Print Bill</button>
+  </div>
+</div>
+
+<!-- PRINTABLE RECEIPT SLIP MODAL -->
+<div id="slipModal" class="modal-bg" onclick="if(event.target===this) App.closeModal('slipModal')">
+  <div class="modal-sheet" style="text-align:center;">
+    <h3 class="modal-title" style="color:#264F36;">Bill Taiyar Hai</h3>
+    <div id="printSlipArea" class="slip-box"></div>
+    <div class="form-grid">
+      <button class="btn-outline" onclick="window.print()">Print Bill</button>
+      <button class="btn-primary" onclick="OrderModule.finishReceipt()">New Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODULAR JAVASCRIPT FILES -->
+<script defer src="js/storage.js"></script>
+<script defer src="js/menu.js"></script>
+<script defer src="js/order.js"></script>
+<script defer src="js/sales.js"></script>
+<script defer src="js/expense.js"></script>
+<script defer src="js/salary.js"></script>
+<script defer src="js/hisab.js"></script>
+<script defer src="js/app.js"></script>
+
+</body>
+</html>
