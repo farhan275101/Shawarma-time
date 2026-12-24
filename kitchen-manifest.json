@@ -1,0 +1,24 @@
+{
+  "name": "Showarma Time Kitchen",
+  "short_name": "ST Kitchen",
+  "start_url": "./kitchen.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F8F6",
+  "theme_color": "#264F36",
+  "icons": [
+    {
+      "src": "./kitchen-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./kitchen-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
