@@ -1,33 +1,24 @@
 /* =========================================================
-   SHOWARMA TIME — MENU, CATEGORIES & PHOTO MODULE
+   SHOWARMA TIME — CLEAN MENU, PHOTO & RATE EDIT MODULE
 ========================================================= */
 
 window.MenuModule = (function () {
   let activeCat = 'home';
-  let dietFilter = 'all';
-  let addMode = 'item';
+  let addMode = 'item'; // 'category' | 'item' | 'edit-item'
+  let editTarget = null;
   let uploadedPhoto = '';
-  let selectedDiet = 'nonveg';
 
   const DEFAULT_PHOTO =
-    'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400&auto=format&fit=crop&q=80';
+    'https://images.unsplash.com/photo-1666819615040-eff5e52c778a?w=400&auto=format&fit=crop&q=80';
 
   function resetToHome() {
     activeCat = 'home';
-    dietFilter = 'all';
   }
 
   function selectCat(catId) {
     if (window.App) App.beep(520);
     activeCat = catId;
-    dietFilter = 'all';
     renderSidebar();
-    renderStage();
-  }
-
-  function setDietFilter(filter) {
-    if (window.App) App.beep(500);
-    dietFilter = filter;
     renderStage();
   }
 
@@ -62,7 +53,6 @@ window.MenuModule = (function () {
     const cats = Storage.getCategories();
 
     if (activeCat === 'home') {
-      const popular = cats.flatMap((c) => c.items.slice(0, 2)).slice(0, 6);
       stage.innerHTML = `
         <h2 class="stage-title">Discover our Menu</h2>
         <div class="discover-grid">
@@ -77,11 +67,6 @@ window.MenuModule = (function () {
             )
             .join('')}
         </div>
-
-        <h3 style="font-size:16px; font-weight:800; margin-bottom:10px;">Popular Items</h3>
-        <div class="items-grid">
-          ${popular.map((item) => renderItemTile(item)).join('')}
-        </div>
       `;
     } else {
       const cat = cats.find((c) => c.id === activeCat);
@@ -91,21 +76,10 @@ window.MenuModule = (function () {
         return;
       }
 
-      const items = cat.items.filter(
-        (i) => dietFilter === 'all' || i.diet === dietFilter
-      );
-
       stage.innerHTML = `
         <h2 class="stage-title">${cat.name}</h2>
-        <div class="sub-caption">Browse between categories below</div>
-        <div class="filter-row">
-          <button class="filter-pill ${dietFilter === 'all' ? 'active' : ''}" onclick="MenuModule.setDietFilter('all')">All</button>
-          <button class="filter-pill ${dietFilter === 'veg' ? 'active' : ''}" onclick="MenuModule.setDietFilter('veg')">Veg</button>
-          <button class="filter-pill ${dietFilter === 'nonveg' ? 'active' : ''}" onclick="MenuModule.setDietFilter('nonveg')">Chicken / Non-Veg</button>
-        </div>
-
         <div class="items-grid">
-          ${items.map((item) => renderItemTile(item)).join('')}
+          ${cat.items.map((item) => renderItemTile(item)).join('')}
         </div>
       `;
     }
@@ -114,7 +88,7 @@ window.MenuModule = (function () {
   function renderItemTile(item) {
     const qty = window.OrderModule ? OrderModule.getItemQty(item.id) : 0;
     const priceLabel = item.variants
-      ? item.variants.map((v) => `${v.label[0]}: Rs ${v.price}`).join(' / ')
+      ? item.variants.map((v) => `${v.label}: Rs ${v.price}`).join(' / ')
       : `Rs ${item.price}`;
 
     return `
@@ -123,10 +97,7 @@ window.MenuModule = (function () {
         <div class="tile-img-wrap">
           <img src="${item.img || DEFAULT_PHOTO}" alt="${item.name}" />
         </div>
-        <div class="tile-meta-row">
-          <div class="tile-name">${item.name}</div>
-          <span class="fssai ${item.diet || 'nonveg'}"></span>
-        </div>
+        <div class="tile-name">${item.name}</div>
         <div class="tile-price">${priceLabel}</div>
       </div>
     `;
@@ -182,7 +153,7 @@ window.MenuModule = (function () {
             <button class="btn-outline row-between" style="width:100%; padding:15px 16px; font-size:15px;"
               onclick="MenuModule.pickVariant('${item.id}', ${idx})">
               <span>${v.label}</span>
-              <span style="color:#264F36; font-weight:800;">Rs ${v.price}</span>
+              <span style="color:#264F36; font-weight:700;">Rs ${v.price}</span>
             </button>
           `
             )
@@ -205,7 +176,7 @@ window.MenuModule = (function () {
   }
 
   // =========================================================
-  // OWNER MENU MANAGER (ADD / DELETE CATEGORIES & ITEMS)
+  // OWNER MENU & RATE MANAGER (ADD / EDIT RATE / DELETE)
   // =========================================================
 
   function renderOwnerManager() {
@@ -219,7 +190,7 @@ window.MenuModule = (function () {
       <div style="margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border);">
         <div class="row-between" style="margin-bottom:8px;">
           <div style="display:flex; align-items:center; gap:10px;">
-            <img src="${c.img || DEFAULT_PHOTO}" style="width:36px; height:36px; border-radius:8px; object-fit:cover;" />
+            <img src="${c.img || DEFAULT_PHOTO}" style="width:36px; height:36px; border-radius:50%; object-fit:cover;" />
             <div>
               <div class="list-title">${c.name}</div>
               <div class="list-sub">${c.items.length} items</div>
@@ -228,22 +199,25 @@ window.MenuModule = (function () {
           <button class="del-sm-btn" title="Delete Category" onclick="MenuModule.deleteCategory('${c.id}')">✕</button>
         </div>
 
-        <div style="padding-left:12px;">
+        <div style="padding-left:10px;">
           ${c.items
             .map((item) => {
               const rate = item.variants
-                ? item.variants.map((v) => `${v.label}: Rs ${v.price}`).join(', ')
+                ? item.variants.map((v) => `${v.label}: Rs ${v.price}`).join(' | ')
                 : `Rs ${item.price}`;
               return `
               <div class="list-row">
-                <div style="display:flex; align-items:center; gap:10px;">
-                  <img src="${item.img || DEFAULT_PHOTO}" style="width:34px; height:34px; border-radius:7px; object-fit:cover;" />
-                  <div>
+                <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                  <img src="${item.img || DEFAULT_PHOTO}" style="width:34px; height:34px; border-radius:50%; object-fit:cover; flex-shrink:0;" />
+                  <div style="min-width:0;">
                     <div class="list-title">${item.name}</div>
                     <div class="list-sub">${rate}</div>
                   </div>
                 </div>
-                <button class="del-sm-btn" onclick="MenuModule.deleteItem('${c.id}', '${item.id}')">✕</button>
+                <div class="list-right">
+                  <button class="btn-soft-sm" onclick="MenuModule.openEditItemModal('${c.id}', '${item.id}')">Edit</button>
+                  <button class="del-sm-btn" onclick="MenuModule.deleteItem('${c.id}', '${item.id}')">✕</button>
+                </div>
               </div>
             `;
             })
@@ -255,8 +229,18 @@ window.MenuModule = (function () {
       .join('');
   }
 
+  function populateCatSelect(selectedCatId) {
+    const cats = Storage.getCategories();
+    const select = document.getElementById('addMenuCatSelect');
+    select.innerHTML = cats
+      .map((c) => `<option value="${c.id}">${c.name}</option>`)
+      .join('');
+    if (selectedCatId) select.value = selectedCatId;
+  }
+
   function openAddModal(mode) {
     addMode = mode;
+    editTarget = null;
     const cats = Storage.getCategories();
     const isCat = mode === 'category';
 
@@ -269,26 +253,67 @@ window.MenuModule = (function () {
       ? 'Nayi Category Add Karein'
       : 'Naya Item Add Karein';
     document.getElementById('addMenuCatRow').style.display = isCat ? 'none' : 'block';
-    document.getElementById('addMenuItemFields').style.display = isCat ? 'none' : 'block';
 
-    const select = document.getElementById('addMenuCatSelect');
-    select.innerHTML = cats
-      .map((c) => `<option value="${c.id}">${c.name}</option>`)
-      .join('');
+    if (!isCat) populateCatSelect(cats[0].id);
 
     document.getElementById('addMenuName').value = '';
-    document.getElementById('addMenuPrice').value = '';
     uploadedPhoto = DEFAULT_PHOTO;
     document.getElementById('menuPhotoPreview').src = uploadedPhoto;
-    setDiet('nonveg');
+
+    const fieldsBox = document.getElementById('addMenuItemFields');
+    if (isCat) {
+      fieldsBox.innerHTML = '';
+    } else {
+      fieldsBox.innerHTML = `
+        <div class="form-grid">
+          <input type="number" id="addMenuPrice" class="input" placeholder="Rate Rs (e.g. 80)" />
+          <input type="number" id="addMenuLargePrice" class="input" placeholder="Large Rate (Optional)" />
+        </div>
+      `;
+    }
 
     document.getElementById('addMenuModal').classList.add('open');
   }
 
-  function setDiet(diet) {
-    selectedDiet = diet;
-    document.getElementById('menuDietNonVeg').classList.toggle('active', diet === 'nonveg');
-    document.getElementById('menuDietVeg').classList.toggle('active', diet === 'veg');
+  function openEditItemModal(catId, itemId) {
+    const cats = Storage.getCategories();
+    const cat = cats.find((c) => c.id === catId);
+    const item = cat ? cat.items.find((i) => i.id === itemId) : null;
+    if (!item) return;
+
+    addMode = 'edit-item';
+    editTarget = { catId, itemId };
+
+    document.getElementById('addMenuTitle').innerText = 'Item & Rate Edit Karein';
+    document.getElementById('addMenuCatRow').style.display = 'block';
+    populateCatSelect(catId);
+
+    document.getElementById('addMenuName').value = item.name;
+    uploadedPhoto = item.img || DEFAULT_PHOTO;
+    document.getElementById('menuPhotoPreview').src = uploadedPhoto;
+
+    const fieldsBox = document.getElementById('addMenuItemFields');
+    if (item.variants && item.variants.length > 0) {
+      fieldsBox.innerHTML = item.variants
+        .map(
+          (v) => `
+          <div class="row-between" style="margin-bottom:10px;">
+            <span style="font-size:13px; font-weight:600; min-width:85px;">${v.label} Rate</span>
+            <input type="number" class="input variant-edit-price" data-label="${v.label}" value="${v.price}" style="margin-bottom:0;" />
+          </div>
+        `
+        )
+        .join('');
+    } else {
+      fieldsBox.innerHTML = `
+        <div class="row-between" style="margin-bottom:12px;">
+          <span style="font-size:13px; font-weight:600; min-width:85px;">Rate (Rs)</span>
+          <input type="number" id="addMenuPrice" class="input" value="${item.price}" style="margin-bottom:0;" />
+        </div>
+      `;
+    }
+
+    document.getElementById('addMenuModal').classList.add('open');
   }
 
   function handlePhoto(event) {
@@ -338,22 +363,68 @@ window.MenuModule = (function () {
         img: uploadedPhoto,
         items: []
       });
-    } else {
+    } else if (addMode === 'item') {
       const price = Number(document.getElementById('addMenuPrice').value);
+      const largePrice = Number(document.getElementById('addMenuLargePrice').value);
+
       if (!price || price <= 0) {
         alert('Sahi rate (Rs) likhein!');
         return;
       }
+
       const catId = document.getElementById('addMenuCatSelect').value;
       const target = cats.find((c) => c.id === catId);
       if (target) {
-        target.items.push({
+        const newItem = {
           id: 'item-' + Date.now(),
           name,
-          price,
-          diet: selectedDiet,
           img: uploadedPhoto
-        });
+        };
+        if (largePrice > 0) {
+          newItem.variants = [
+            { label: 'Small', price: price },
+            { label: 'Large', price: largePrice }
+          ];
+        } else {
+          newItem.price = price;
+        }
+        target.items.push(newItem);
+      }
+    } else if (addMode === 'edit-item' && editTarget) {
+      const oldCat = cats.find((c) => c.id === editTarget.catId);
+      const itemIdx = oldCat ? oldCat.items.findIndex((i) => i.id === editTarget.itemId) : -1;
+      if (itemIdx === -1) return;
+
+      const item = oldCat.items[itemIdx];
+      item.name = name;
+      item.img = uploadedPhoto;
+
+      const variantInputs = document.querySelectorAll('.variant-edit-price');
+      if (variantInputs.length > 0) {
+        const updatedVars = [];
+        for (const inp of variantInputs) {
+          const val = Number(inp.value);
+          if (!val || val <= 0) {
+            alert('Sabhi sizes ka sahi rate likhein!');
+            return;
+          }
+          updatedVars.push({ label: inp.dataset.label, price: val });
+        }
+        item.variants = updatedVars;
+      } else {
+        const price = Number(document.getElementById('addMenuPrice').value);
+        if (!price || price <= 0) {
+          alert('Sahi rate (Rs) likhein!');
+          return;
+        }
+        item.price = price;
+      }
+
+      const newCatId = document.getElementById('addMenuCatSelect').value;
+      if (newCatId !== editTarget.catId) {
+        oldCat.items.splice(itemIdx, 1);
+        const newCat = cats.find((c) => c.id === newCatId);
+        if (newCat) newCat.items.push(item);
       }
     }
 
@@ -387,14 +458,13 @@ window.MenuModule = (function () {
   return {
     resetToHome,
     selectCat,
-    setDietFilter,
     renderSidebar,
     renderStage,
     tapItem,
     pickVariant,
     renderOwnerManager,
     openAddModal,
-    setDiet,
+    openEditItemModal,
     handlePhoto,
     saveMenuEntry,
     deleteCategory,
