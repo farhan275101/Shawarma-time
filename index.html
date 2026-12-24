@@ -26,7 +26,7 @@
 
       <div class="eat-grid">
         <div class="eat-card" onclick="OrderModule.startOrder('Eat In')">
-          <svg width="68" height="68" viewBox="0 0 64 64" fill="none">
+          <svg width="62" height="62" viewBox="0 0 64 64" fill="none">
             <rect x="8" y="44" width="48" height="6" rx="3" fill="#C8232C" />
             <rect x="16" y="18" width="12" height="24" rx="2" fill="#264F36" />
             <path d="M22 10v8" stroke="#1F1F1F" stroke-width="2.5" stroke-linecap="round" />
@@ -38,7 +38,7 @@
         </div>
 
         <div class="eat-card" onclick="OrderModule.startOrder('Take Away')">
-          <svg width="68" height="68" viewBox="0 0 64 64" fill="none">
+          <svg width="62" height="62" viewBox="0 0 64 64" fill="none">
             <path d="M18 18h28l4 34H14l4-34z" fill="#B88B58" />
             <path d="M24 18v-4a8 8 0 0116 0v4" stroke="#6F4E37" stroke-width="3" stroke-linecap="round" />
             <path d="M25 32c2-4 5-4 7 0 2-4 5-4 7 0" stroke="#FFBC0D" stroke-width="3.5" stroke-linecap="round" />
@@ -244,7 +244,7 @@
       <section id="tab-menu" class="owner-tab-pane">
         <div class="card">
           <div class="row-between" style="margin-bottom:12px;">
-            <h3 class="card-heading" style="margin:0;">Menu Manage Karein</h3>
+            <h3 class="card-heading" style="margin:0;">Menu &amp; Rate Manage</h3>
             <div style="display:flex; gap:6px;">
               <button class="btn-soft-sm" onclick="MenuModule.openAddModal('category')">+ Category</button>
               <button class="btn-primary-sm" onclick="MenuModule.openAddModal('item')">+ Item</button>
@@ -266,7 +266,7 @@
             <input type="password" id="newPinInput" maxlength="4" class="input" placeholder="Naya 4-digit PIN" />
             <button class="btn-soft-sm" onclick="App.changePin()">PIN Badlein</button>
           </div>
-          <p style="font-size:12px; color:#6F7378; margin-top:8px;">Default Owner PIN: <strong>1234</strong></p>
+          <p style="font-size:12px; color:#6E7378; margin-top:8px;">Default Owner PIN: <strong>1234</strong></p>
         </div>
       </section>
 
@@ -274,10 +274,6 @@
   </div>
 
 </div>
-
-<!-- ==========================================
-     MODALS (PIN, ADD MENU, CART, RECEIPT SLIP)
-=========================================== -->
 
 <!-- OWNER PIN MODAL -->
 <div id="pinModal" class="modal-bg" onclick="if(event.target===this) App.closeModal('pinModal')">
@@ -292,7 +288,7 @@
   </div>
 </div>
 
-<!-- ADD CATEGORY / ITEM MODAL -->
+<!-- ADD / EDIT CATEGORY OR ITEM MODAL -->
 <div id="addMenuModal" class="modal-bg" onclick="if(event.target===this) App.closeModal('addMenuModal')">
   <div class="modal-sheet">
     <h3 id="addMenuTitle" class="modal-title">Add Menu Item</h3>
@@ -312,13 +308,7 @@
 
     <input type="text" id="addMenuName" class="input" placeholder="Naam likhein" />
 
-    <div id="addMenuItemFields">
-      <input type="number" id="addMenuPrice" class="input" placeholder="Rate Rs (Without GST)" />
-      <div class="filter-row" style="margin-bottom:14px;">
-        <button id="menuDietNonVeg" class="filter-pill active" type="button" onclick="MenuModule.setDiet('nonveg')">Non-Veg</button>
-        <button id="menuDietVeg" class="filter-pill" type="button" onclick="MenuModule.setDiet('veg')">Veg</button>
-      </div>
-    </div>
+    <div id="addMenuItemFields"></div>
 
     <button class="btn-primary" style="width:100%;" onclick="MenuModule.saveMenuEntry()">Save Karein</button>
   </div>
