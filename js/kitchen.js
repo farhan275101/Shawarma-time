@@ -1,5 +1,5 @@
 /* =========================================================
-   SHOWARMA TIME — KITCHEN DISPLAY & STATION APP MODULE
+   SHOWARMA TIME — KITCHEN PWA, NOTIFICATIONS & STATION APP
 ========================================================= */
 
 window.KitchenApp = (function () {
@@ -10,6 +10,7 @@ window.KitchenApp = (function () {
   let knownOrderIds = new Set();
   let firstSnapshot = true;
   let audioCtx = null;
+  let deferredPrompt = null;
 
   function unlockAudio() {
     try {
@@ -32,7 +33,7 @@ window.KitchenApp = (function () {
       const osc1 = audioCtx.createOscillator();
       const g1 = audioCtx.createGain();
       osc1.frequency.value = 880;
-      g1.gain.setValueAtTime(0.15, now);
+      g1.gain.setValueAtTime(0.18, now);
       g1.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
       osc1.connect(g1);
       g1.connect(audioCtx.destination);
@@ -42,12 +43,12 @@ window.KitchenApp = (function () {
       const osc2 = audioCtx.createOscillator();
       const g2 = audioCtx.createGain();
       osc2.frequency.value = 1174;
-      g2.gain.setValueAtTime(0.15, now + 0.18);
-      g2.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      g2.gain.setValueAtTime(0.18, now + 0.18);
+      g2.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
       osc2.connect(g2);
       g2.connect(audioCtx.destination);
       osc2.start(now + 0.18);
-      osc2.stop(now + 0.55);
+      osc2.stop(now + 0.6);
     } catch (e) {}
   }
 
@@ -59,6 +60,139 @@ window.KitchenApp = (function () {
     btn.innerText = soundOn ? 'Sound ON' : 'Sound OFF';
     if (soundOn) playBell();
   }
+
+  // =========================================================
+  // PWA INSTALL & ANDROID NOTIFICATIONS
+  // =========================================================
+
+  function registerSW() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.log('SW register failed:', err);
+      });
+    }
+  }
+
+  function setupInstallPrompt() {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('installBtn');
+      if (btn) btn.style.display = 'inline-block';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      const btn = document.getElementById('installBtn');
+      if (btn) btn.style.display = 'none';
+    });
+  }
+
+  function installApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      const btn = document.getElementById('installBtn');
+      if (btn) btn.style.display = 'none';
+    });
+  }
+
+  function updateNotifyBtn() {
+    const btn = document.getElementById('notifyBtn');
+    if (!btn) return;
+    if (!('Notification' in window)) {
+      btn.style.display = 'none';
+      return;
+    }
+
+    if (Notification.permission === 'granted') {
+      btn.className = 'k-pill-btn on';
+      btn.innerText = 'Notify ON';
+    } else if (Notification.permission === 'denied') {
+      btn.className = 'k-pill-btn warn';
+      btn.innerText = 'Notify Blocked';
+    } else {
+      btn.className = 'k-pill-btn warn';
+      btn.innerText = 'Allow Notification';
+    }
+  }
+
+  function enableNotifications() {
+    unlockAudio();
+    if (!('Notification' in window)) {
+      alert('Is browser me notification support nahi hai. Chrome use karein.');
+      return;
+    }
+
+    if (Notification.permission === 'denied') {
+      alert('Notification blocked hai. Chrome ke top left icon (Site Settings) me jaakar Notifications ko Allow karein.');
+      return;
+    }
+
+    if (Notification.permission === 'granted') {
+      playBell();
+      showSystemNotification(
+        'Showarma Time Kitchen',
+        'Notification test sahi kaam kar raha hai!',
+        'test-' + Date.now()
+      );
+      return;
+    }
+
+    Notification.requestPermission().then((perm) => {
+      updateNotifyBtn();
+      if (perm === 'granted') {
+        playBell();
+        showSystemNotification(
+          'Kitchen Alerts Active',
+          'Naye order aate hi yahan notification aayegi!',
+          'welcome-' + Date.now()
+        );
+      }
+    });
+  }
+
+  function showSystemNotification(title, body, tag) {
+    try {
+      if (navigator.vibrate) {
+        navigator.vibrate([300, 120, 300]);
+      }
+    } catch (e) {}
+
+    if (!('Notification' in window) || Notification.permission !== 'granted') {
+      return;
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.ready
+        .then((reg) => {
+          return reg.showNotification(title, {
+            body: body,
+            icon: './kitchen-icon.svg',
+            badge: './kitchen-icon.svg',
+            vibrate: [300, 120, 300],
+            tag: tag || 'st-order',
+            renotify: true,
+            requireInteraction: true
+          });
+        })
+        .catch(() => {});
+    }
+  }
+
+  // Keep kitchen screen awake if supported
+  async function keepScreenAwake() {
+    try {
+      if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+        await navigator.wakeLock.request('screen');
+      }
+    } catch (e) {}
+  }
+
+  // =========================================================
+  // STATIONS & ORDERS
+  // =========================================================
 
   function renderStations() {
     const bar = document.getElementById('stationBar');
@@ -101,14 +235,23 @@ window.KitchenApp = (function () {
       }))
       .filter((entry) => entry.items.length > 0);
 
-    // Check for brand new orders for this station -> ring bell
+    // Notify on brand new orders
     const currentIds = new Set(visibleOrders.map((v) => v.order.id));
     if (!firstSnapshot) {
-      let hasNew = false;
-      currentIds.forEach((id) => {
-        if (!knownOrderIds.has(id)) hasNew = true;
-      });
-      if (hasNew) playBell();
+      const brandNew = visibleOrders.filter((v) => !knownOrderIds.has(v.order.id));
+      if (brandNew.length > 0) {
+        playBell();
+        brandNew.forEach((entry) => {
+          const summary = entry.items
+            .map((it) => `${it.qty}x ${it.name}${it.variant ? ' (' + it.variant + ')' : ''}`)
+            .join(', ');
+          showSystemNotification(
+            `New Order • Token #${entry.order.token} (${entry.order.type || 'Eat In'})`,
+            summary,
+            'order-' + entry.order.id
+          );
+        });
+      }
     }
     knownOrderIds = currentIds;
     firstSnapshot = false;
@@ -174,7 +317,13 @@ window.KitchenApp = (function () {
   }
 
   function init() {
+    registerSW();
+    setupInstallPrompt();
+    updateNotifyBtn();
     renderStations();
+    keepScreenAwake();
+
+    document.addEventListener('visibilitychange', keepScreenAwake);
 
     SyncModule.listenOrders((orders, connected) => {
       const badge = document.getElementById('connBadge');
@@ -194,6 +343,8 @@ window.KitchenApp = (function () {
 
   return {
     toggleSound,
+    installApp,
+    enableNotifications,
     setStation,
     markReady
   };
