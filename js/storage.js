@@ -1,10 +1,10 @@
 /* =========================================================
-   SHOWARMA TIME — CENTRAL STORAGE & BACKUP MODULE
+   SHOWARMA TIME — CENTRAL STORAGE & REAL MENU MODULE
 ========================================================= */
 
 window.Storage = (function () {
   const KEYS = {
-    categories: 'st_pos_categories_v1',
+    categories: 'st_pos_categories_v2',
     orders: 'st_pos_orders_v1',
     expenses: 'st_pos_expenses_v1',
     staff: 'st_pos_staff_v1',
@@ -12,59 +12,72 @@ window.Storage = (function () {
     settings: 'st_pos_settings_v1'
   };
 
+  const IMG = {
+    shawarma: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400&auto=format&fit=crop&q=80',
+    shawarmaCheese: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=400&auto=format&fit=crop&q=80',
+    pizzaVeg: 'https://images.unsplash.com/photo-1664309641932-0e03e0771b97?w=400&auto=format&fit=crop&q=80',
+    pizzaChicken: 'https://images.unsplash.com/photo-1682264788192-9abdec90c425?w=400&auto=format&fit=crop&q=80',
+    pizzaPaneer: 'https://images.unsplash.com/photo-1606674727310-6d55b6960d8f?w=400&auto=format&fit=crop&q=80',
+    burgerChicken: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&auto=format&fit=crop&q=80',
+    burgerDouble: 'https://images.unsplash.com/photo-1607013251379-e6eecfffe234?w=400&auto=format&fit=crop&q=80',
+    burgerVeg: 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=400&auto=format&fit=crop&q=80',
+    nuggets: 'https://plus.unsplash.com/premium_photo-1775617412626-452ab080f82e?w=400&auto=format&fit=crop&q=80',
+    crispyChicken: 'https://plus.unsplash.com/premium_photo-1683657860186-6afce5df3c0a?w=400&auto=format&fit=crop&q=80',
+    biryani: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=400&auto=format&fit=crop&q=80',
+    fries: 'https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?w=400&auto=format&fit=crop&q=80',
+    juice: 'https://images.unsplash.com/photo-1661832069381-548d1972eacb?w=400&auto=format&fit=crop&q=80',
+    drink: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=400&auto=format&fit=crop&q=80'
+  };
+
   const DEFAULT_CATEGORIES = [
     {
-      id: 'burgers',
-      name: 'Burgers',
-      img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&auto=format&fit=crop&q=80',
-      items: [
-        { id: 'bg1', name: 'Crispy Zinger Burger', price: 120, diet: 'nonveg', isNew: true, img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&auto=format&fit=crop&q=80' },
-        { id: 'bg2', name: 'Double Patty Cheese Burger', price: 165, diet: 'nonveg', isNew: false, img: 'https://images.unsplash.com/photo-1607013251379-e6eecfffe234?w=400&auto=format&fit=crop&q=80' },
-        { id: 'bg3', name: 'Veg Aloo Tikki Burger', price: 69, diet: 'veg', isNew: false, img: 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=400&auto=format&fit=crop&q=80' }
-      ]
-    },
-    {
       id: 'shawarma',
-      name: 'Shawarma Rolls',
-      img: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400&auto=format&fit=crop&q=80',
+      name: 'Shawarma',
+      img: IMG.shawarma,
       items: [
-        { id: 'sh1', name: 'Classic Chicken Shawarma', price: 110, diet: 'nonveg', isNew: true, img: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400&auto=format&fit=crop&q=80' },
-        { id: 'sh2', name: 'Peri-Peri Cheese Shawarma', price: 145, diet: 'nonveg', isNew: false, img: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=400&auto=format&fit=crop&q=80' }
+        { id: 'sh1', name: 'Shawarma', diet: 'nonveg', img: IMG.shawarma, variants: [{ label: 'Small', price: 60 }, { label: 'Large', price: 90 }] },
+        { id: 'sh2', name: 'Shawarma With Cheese', diet: 'nonveg', img: IMG.shawarmaCheese, variants: [{ label: 'Small', price: 70 }, { label: 'Large', price: 100 }] },
+        { id: 'sh3', name: 'Shawarma Arabic', diet: 'nonveg', price: 120, img: IMG.shawarma },
+        { id: 'sh4', name: 'Extra Cheese', diet: 'veg', price: 10, img: IMG.shawarmaCheese }
       ]
     },
     {
       id: 'pizza',
       name: 'Pizza',
-      img: 'https://images.unsplash.com/photo-1664309641932-0e03e0771b97?w=400&auto=format&fit=crop&q=80',
+      img: IMG.pizzaVeg,
       items: [
-        { id: 'pz1', name: 'Margherita Cheese Pizza', price: 199, diet: 'veg', isNew: false, img: 'https://images.unsplash.com/photo-1664309641932-0e03e0771b97?w=400&auto=format&fit=crop&q=80' },
-        { id: 'pz2', name: 'Smoked Chicken Pizza', price: 279, diet: 'nonveg', isNew: true, img: 'https://images.unsplash.com/photo-1682264788192-9abdec90c425?w=400&auto=format&fit=crop&q=80' }
+        { id: 'pz1', name: 'Paneer Pizza', diet: 'veg', img: IMG.pizzaPaneer, variants: [{ label: 'Small', price: 150 }, { label: 'Large', price: 210 }] },
+        { id: 'pz2', name: 'Chicken Pizza', diet: 'nonveg', img: IMG.pizzaChicken, variants: [{ label: 'Small', price: 160 }, { label: 'Large', price: 230 }] },
+        { id: 'pz3', name: 'Maxicon Pizza', diet: 'veg', img: IMG.pizzaPaneer, variants: [{ label: 'Small', price: 170 }, { label: 'Large', price: 240 }] },
+        { id: 'pz4', name: 'Italian Pizza', diet: 'veg', img: IMG.pizzaVeg, variants: [{ label: 'Small', price: 210 }, { label: 'Large', price: 290 }] },
+        { id: 'pz5', name: 'Veg Pizza', diet: 'veg', img: IMG.pizzaVeg, variants: [{ label: 'Small', price: 130 }, { label: 'Large', price: 190 }] },
+        { id: 'pz6', name: 'Corn Pizza', diet: 'veg', img: IMG.pizzaPaneer, variants: [{ label: 'Small', price: 150 }, { label: 'Large', price: 210 }] },
+        { id: 'pz7', name: 'Extra Cheese (Pizza)', diet: 'veg', price: 20, img: IMG.pizzaVeg }
       ]
     },
     {
-      id: 'biryani',
-      name: 'Biryani',
-      img: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=400&auto=format&fit=crop&q=80',
+      id: 'burger',
+      name: 'Burger',
+      img: IMG.burgerChicken,
       items: [
-        { id: 'br1', name: 'Chicken Biryani (Half)', price: 140, diet: 'nonveg', isNew: false, img: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=400&auto=format&fit=crop&q=80' },
-        { id: 'br2', name: 'Chicken Biryani (Full)', price: 230, diet: 'nonveg', isNew: false, img: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=400&auto=format&fit=crop&q=80' }
+        { id: 'bg1', name: 'Chicken Crispy Burger', diet: 'nonveg', price: 80, img: IMG.burgerDouble },
+        { id: 'bg2', name: 'Chicken Burger', diet: 'nonveg', price: 70, img: IMG.burgerChicken },
+        { id: 'bg3', name: 'Veg Burger', diet: 'veg', price: 60, img: IMG.burgerVeg },
+        { id: 'bg4', name: 'Egg Burger', diet: 'nonveg', price: 50, img: IMG.burgerChicken }
       ]
     },
     {
-      id: 'beverages',
-      name: 'Beverages',
-      img: 'https://images.unsplash.com/photo-1554866585-cd94860890b7?w=400&auto=format&fit=crop&q=80',
+      id: 'others',
+      name: "Other's",
+      img: IMG.biryani,
       items: [
-        { id: 'bv1', name: 'Chilled Coca-Cola', price: 45, diet: 'veg', isNew: false, img: 'https://images.unsplash.com/photo-1554866585-cd94860890b7?w=400&auto=format&fit=crop&q=80' },
-        { id: 'bv2', name: 'Fresh Mint Lime Cooler', price: 60, diet: 'veg', isNew: false, img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=400&auto=format&fit=crop&q=80' }
-      ]
-    },
-    {
-      id: 'sides',
-      name: 'Sides',
-      img: 'https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?w=400&auto=format&fit=crop&q=80',
-      items: [
-        { id: 'sd1', name: 'Salted French Fries', price: 89, diet: 'veg', isNew: false, img: 'https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?w=400&auto=format&fit=crop&q=80' }
+        { id: 'ot1', name: 'Chicken Nuggets', diet: 'nonveg', price: 200, img: IMG.nuggets },
+        { id: 'ot2', name: 'Crispy Chicken', diet: 'nonveg', price: 60, img: IMG.crispyChicken },
+        { id: 'ot3', name: 'Chicken Biryani', diet: 'nonveg', img: IMG.biryani, variants: [{ label: 'Half', price: 90 }, { label: 'Full', price: 150 }] },
+        { id: 'ot4', name: 'French Fries', diet: 'veg', price: 50, img: IMG.fries },
+        { id: 'ot5', name: 'Juice Araisi', diet: 'veg', price: 60, img: IMG.juice },
+        { id: 'ot6', name: 'Ketchup Box', diet: 'veg', price: 5, img: IMG.fries },
+        { id: 'ot7', name: 'Garlic Sauce', diet: 'veg', price: 5, img: IMG.drink }
       ]
     }
   ];
@@ -82,7 +95,6 @@ window.Storage = (function () {
     localStorage.setItem(key, JSON.stringify(value));
   }
 
-  // Local YYYY-MM-DD (India timezone safe)
   function todayISO() {
     const d = new Date();
     const y = d.getFullYear();
@@ -110,7 +122,6 @@ window.Storage = (function () {
     return 'Rs ' + val.toLocaleString('en-IN');
   }
 
-  // Categories
   function getCategories() {
     return read(KEYS.categories, DEFAULT_CATEGORIES);
   }
@@ -118,7 +129,6 @@ window.Storage = (function () {
     write(KEYS.categories, list);
   }
 
-  // Orders / Sales
   function getOrders() {
     return read(KEYS.orders, []);
   }
@@ -126,7 +136,6 @@ window.Storage = (function () {
     write(KEYS.orders, list);
   }
 
-  // Expenses (Saman Kharch)
   function getExpenses() {
     return read(KEYS.expenses, []);
   }
@@ -134,7 +143,6 @@ window.Storage = (function () {
     write(KEYS.expenses, list);
   }
 
-  // Staff & Salary
   function getStaff() {
     return read(KEYS.staff, []);
   }
@@ -149,7 +157,6 @@ window.Storage = (function () {
     write(KEYS.salaries, list);
   }
 
-  // Settings (PIN & Token counter)
   function getSettings() {
     return read(KEYS.settings, { pin: '1234', nextToken: 101 });
   }
@@ -157,7 +164,6 @@ window.Storage = (function () {
     write(KEYS.settings, obj);
   }
 
-  // Export JSON Backup
   function exportBackup() {
     const data = {
       app: 'Showarma Time POS',
@@ -178,7 +184,6 @@ window.Storage = (function () {
     URL.revokeObjectURL(url);
   }
 
-  // Restore JSON Backup
   function importBackup(event) {
     const file = event.target.files[0];
     if (!file) return;
