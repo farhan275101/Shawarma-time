@@ -1,8 +1,9 @@
 {
+  "id": "./kitchen.html",
   "name": "Showarma Time Kitchen",
   "short_name": "ST Kitchen",
   "start_url": "./kitchen.html",
-  "scope": "./",
+  "scope": "./kitchen.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#F7F8F6",
