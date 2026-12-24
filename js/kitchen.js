@@ -1,5 +1,5 @@
 /* =========================================================
-   SHOWARMA TIME — KITCHEN PWA, NOTIFICATIONS & STATION APP
+   SHOWARMA TIME — KITCHEN PWA, LOUD BELL & NOTIFICATIONS
 ========================================================= */
 
 window.KitchenApp = (function () {
@@ -9,56 +9,105 @@ window.KitchenApp = (function () {
   let allOrders = [];
   let knownOrderIds = new Set();
   let firstSnapshot = true;
-  let audioCtx = null;
   let deferredPrompt = null;
+  let bellAudio = null;
+
+  // Build crisp dual-tone WAV chime in memory (works reliably on Android)
+  function createBellAudio() {
+    try {
+      const sampleRate = 22050;
+      const duration = 0.7;
+      const numSamples = Math.floor(sampleRate * duration);
+      const dataSize = numSamples * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      }
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        let sample = 0;
+
+        if (t < 0.28) {
+          const env1 = Math.exp(-t * 8);
+          sample += Math.sin(2 * Math.PI * 880 * t) * env1 * 0.6;
+        }
+        if (t >= 0.18) {
+          const t2 = t - 0.18;
+          const env2 = Math.exp(-t2 * 6);
+          sample += Math.sin(2 * Math.PI * 1174.66 * t2) * env2 * 0.7;
+        }
+
+        const clamped = Math.max(-1, Math.min(1, sample));
+        view.setInt16(44 + i * 2, clamped * 32767, true);
+      }
+
+      const blob = new Blob([buffer], { type: 'audio/wav' });
+      const audio = new Audio(URL.createObjectURL(blob));
+      audio.preload = 'auto';
+      return audio;
+    } catch (e) {
+      return null;
+    }
+  }
 
   function unlockAudio() {
+    if (!bellAudio) bellAudio = createBellAudio();
+    if (!bellAudio) return;
     try {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+      bellAudio.muted = true;
+      const p = bellAudio.play();
+      if (p && p.then) {
+        p.then(() => {
+          bellAudio.pause();
+          bellAudio.currentTime = 0;
+          bellAudio.muted = false;
+        }).catch(() => {
+          bellAudio.muted = false;
+        });
       }
     } catch (e) {}
   }
 
   function playBell() {
     if (!soundOn) return;
+    if (!bellAudio) bellAudio = createBellAudio();
+    if (!bellAudio) return;
     try {
-      unlockAudio();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-
-      const osc1 = audioCtx.createOscillator();
-      const g1 = audioCtx.createGain();
-      osc1.frequency.value = 880;
-      g1.gain.setValueAtTime(0.18, now);
-      g1.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-      osc1.connect(g1);
-      g1.connect(audioCtx.destination);
-      osc1.start(now);
-      osc1.stop(now + 0.25);
-
-      const osc2 = audioCtx.createOscillator();
-      const g2 = audioCtx.createGain();
-      osc2.frequency.value = 1174;
-      g2.gain.setValueAtTime(0.18, now + 0.18);
-      g2.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-      osc2.connect(g2);
-      g2.connect(audioCtx.destination);
-      osc2.start(now + 0.18);
-      osc2.stop(now + 0.6);
+      bellAudio.muted = false;
+      bellAudio.currentTime = 0;
+      const p = bellAudio.play();
+      if (p && p.catch) p.catch(() => {});
     } catch (e) {}
   }
 
   function toggleSound() {
-    unlockAudio();
     soundOn = !soundOn;
     const btn = document.getElementById('soundBtn');
     btn.classList.toggle('on', soundOn);
     btn.innerText = soundOn ? 'Sound ON' : 'Sound OFF';
-    if (soundOn) playBell();
+    if (soundOn) {
+      if (!bellAudio) bellAudio = createBellAudio();
+      playBell();
+    }
   }
 
   // =========================================================
@@ -67,9 +116,7 @@ window.KitchenApp = (function () {
 
   function registerSW() {
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch((err) => {
-        console.log('SW register failed:', err);
-      });
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   }
 
@@ -119,14 +166,14 @@ window.KitchenApp = (function () {
   }
 
   function enableNotifications() {
-    unlockAudio();
+    if (!bellAudio) bellAudio = createBellAudio();
     if (!('Notification' in window)) {
       alert('Is browser me notification support nahi hai. Chrome use karein.');
       return;
     }
 
     if (Notification.permission === 'denied') {
-      alert('Notification blocked hai. Chrome ke top left icon (Site Settings) me jaakar Notifications ko Allow karein.');
+      alert('Notification blocked hai. Phone Settings -> Apps -> ST Kitchen / Chrome me Notifications Allow karein.');
       return;
     }
 
@@ -156,7 +203,7 @@ window.KitchenApp = (function () {
   function showSystemNotification(title, body, tag) {
     try {
       if (navigator.vibrate) {
-        navigator.vibrate([300, 120, 300]);
+        navigator.vibrate([400, 150, 400]);
       }
     } catch (e) {}
 
@@ -171,7 +218,7 @@ window.KitchenApp = (function () {
             body: body,
             icon: './kitchen-icon.svg',
             badge: './kitchen-icon.svg',
-            vibrate: [300, 120, 300],
+            vibrate: [400, 150, 400],
             tag: tag || 'st-order',
             renotify: true,
             requireInteraction: true
@@ -181,13 +228,23 @@ window.KitchenApp = (function () {
     }
   }
 
-  // Keep kitchen screen awake if supported
   async function keepScreenAwake() {
     try {
       if ('wakeLock' in navigator && document.visibilityState === 'visible') {
         await navigator.wakeLock.request('screen');
       }
     } catch (e) {}
+  }
+
+  // Keep Firebase alive if mobile network flickers
+  function startConnectionWatchdog() {
+    setInterval(() => {
+      if (typeof firebase !== 'undefined' && firebase.apps.length) {
+        try {
+          firebase.database().goOnline();
+        } catch (e) {}
+      }
+    }, 15000);
   }
 
   // =========================================================
@@ -235,7 +292,6 @@ window.KitchenApp = (function () {
       }))
       .filter((entry) => entry.items.length > 0);
 
-    // Notify on brand new orders
     const currentIds = new Set(visibleOrders.map((v) => v.order.id));
     if (!firstSnapshot) {
       const brandNew = visibleOrders.filter((v) => !knownOrderIds.has(v.order.id));
@@ -322,8 +378,19 @@ window.KitchenApp = (function () {
     updateNotifyBtn();
     renderStations();
     keepScreenAwake();
+    startConnectionWatchdog();
 
-    document.addEventListener('visibilitychange', keepScreenAwake);
+    // Unlock audio on first touch anywhere
+    document.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      keepScreenAwake();
+      if (document.visibilityState === 'visible' && typeof firebase !== 'undefined' && firebase.apps.length) {
+        try {
+          firebase.database().goOnline();
+        } catch (e) {}
+      }
+    });
 
     SyncModule.listenOrders((orders, connected) => {
       const badge = document.getElementById('connBadge');
