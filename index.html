@@ -4,12 +4,42 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#264F36" />
-  <title>Showarma Time — POS &amp; Hisab System</title>
+  <title>Shawarma Time — A product of Simplicity</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="app-icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .brand-powered {
+      font-size: 11px;
+      font-weight: 500;
+      color: #787D82;
+      letter-spacing: 0.3px;
+      margin-top: -14px;
+      margin-bottom: 22px;
+    }
+    .top-brand-banner {
+      background: #FFFFFF;
+      border-bottom: 1px solid #EAECE8;
+      padding: 10px 16px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .top-brand-banner .tbb-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: #264F36;
+      letter-spacing: 0.4px;
+      line-height: 1.2;
+    }
+    .top-brand-banner .tbb-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: #787D82;
+      margin-top: 2px;
+    }
+  </style>
 </head>
 <body>
 
@@ -25,7 +55,8 @@
       <button id="installPosBtn" class="owner-corner-btn" style="display:none; left:18px; right:auto; background:#264F36; color:#fff; border-color:#264F36;" onclick="App.installPosApp()">+ Install App</button>
       <button class="owner-corner-btn" onclick="App.openPinModal()">Owner Hisab</button>
 
-      <div class="brand-pill">Showarma Time</div>
+      <div class="brand-pill">Shawarma Time</div>
+      <div class="brand-powered">a product of Simplicity</div>
       <h1 class="welcome-heading">Where would you like to eat?</h1>
 
       <div class="eat-grid">
@@ -54,6 +85,11 @@
 
     <!-- SCREEN 2: MAIN KIOSK MENU & BILLING -->
     <section id="kioskScreen" class="kiosk-screen">
+      <header class="top-brand-banner">
+        <div class="tbb-name">Shawarma Time</div>
+        <div class="tbb-sub">a product of Simplicity</div>
+      </header>
+
       <div class="kiosk-body">
         <aside id="kioskSidebar" class="sidebar"></aside>
         <main id="kioskStage" class="stage"></main>
@@ -92,7 +128,7 @@
   <div id="ownerView" class="view owner-view">
     <header class="owner-header">
       <div>
-        <div class="owner-kicker">Showarma Time</div>
+        <div class="owner-kicker">Shawarma Time • a product of Simplicity</div>
         <h2 class="owner-title">Owner Hisab-Kitab</h2>
       </div>
       <button class="btn-primary-sm" onclick="App.switchToCounter()">Back to Counter</button>
