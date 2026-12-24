@@ -1,8 +1,10 @@
 /* =========================================================
-   SHOWARMA TIME — MAIN APP CONTROLLER
+   SHOWARMA TIME — MAIN APP CONTROLLER & PWA INSTALL
 ========================================================= */
 
 window.App = (function () {
+  let deferredPrompt = null;
+
   function beep(freq) {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -16,6 +18,37 @@ window.App = (function () {
       osc.start();
       osc.stop(ctx.currentTime + 0.08);
     } catch (e) {}
+  }
+
+  function registerPWA() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.log('SW register failed:', err);
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('installPosBtn');
+      if (btn) btn.style.display = 'inline-block';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      const btn = document.getElementById('installPosBtn');
+      if (btn) btn.style.display = 'none';
+    });
+  }
+
+  function installPosApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      const btn = document.getElementById('installPosBtn');
+      if (btn) btn.style.display = 'none';
+    });
   }
 
   function closeModal(id) {
@@ -105,6 +138,8 @@ window.App = (function () {
   }
 
   function init() {
+    registerPWA();
+
     const pinInput = document.getElementById('pinInput');
     if (pinInput) {
       pinInput.addEventListener('keydown', function (e) {
@@ -122,6 +157,7 @@ window.App = (function () {
 
   return {
     beep,
+    installPosApp,
     closeModal,
     openPinModal,
     verifyPin,
