@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#264F36" />
   <title>Showarma Time — Kitchen Staff</title>
+  <link rel="manifest" href="kitchen-manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="kitchen-icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -42,14 +45,20 @@
     .k-header {
       background: var(--white);
       border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
+      padding: 12px 14px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 10px;
       position: sticky;
       top: 0;
       z-index: 20;
+    }
+
+    .k-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .k-brand-sub {
@@ -69,6 +78,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .conn-badge {
@@ -94,7 +104,7 @@
       background: currentColor;
     }
 
-    .sound-btn {
+    .k-pill-btn {
       padding: 7px 12px;
       border-radius: 9px;
       border: 1px solid var(--border);
@@ -102,11 +112,22 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      color: var(--text);
     }
-    .sound-btn.on {
+    .k-pill-btn.on {
       background: var(--text);
       color: var(--white);
       border-color: var(--text);
+    }
+    .k-pill-btn.install {
+      background: var(--green);
+      color: var(--white);
+      border-color: var(--green);
+    }
+    .k-pill-btn.warn {
+      background: #FEF5E7;
+      color: #B9770E;
+      border-color: #F5CBA7;
     }
 
     /* STATION FILTER BAR */
@@ -279,17 +300,28 @@
 <body>
 
   <header class="k-header">
-    <div>
-      <div class="k-brand-sub">Showarma Time</div>
-      <h1 class="k-title">Kitchen Screen</h1>
-    </div>
+    <div class="k-header-top">
+      <div>
+        <div class="k-brand-sub">Showarma Time</div>
+        <h1 class="k-title">Kitchen Screen</h1>
+      </div>
 
-    <div class="k-controls">
       <div id="connBadge" class="conn-badge">
         <span class="conn-dot"></span>
         <span>Connecting</span>
       </div>
-      <button id="soundBtn" class="sound-btn on" onclick="KitchenApp.toggleSound()">Sound ON</button>
+    </div>
+
+    <div class="k-controls">
+      <button id="installBtn" class="k-pill-btn install" style="display:none;" onclick="KitchenApp.installApp()">
+        + Install App
+      </button>
+      <button id="notifyBtn" class="k-pill-btn warn" onclick="KitchenApp.enableNotifications()">
+        Allow Notification
+      </button>
+      <button id="soundBtn" class="k-pill-btn on" onclick="KitchenApp.toggleSound()">
+        Sound ON
+      </button>
     </div>
   </header>
 
