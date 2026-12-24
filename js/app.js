@@ -147,10 +147,12 @@ window.App = (function () {
       });
     }
 
-    if (window.MenuModule) {
-      MenuModule.renderSidebar();
-      MenuModule.renderStage();
-    }
+    Storage.ready().then(() => {
+      if (window.MenuModule) {
+        MenuModule.renderSidebar();
+        MenuModule.renderStage();
+      }
+    });
   }
 
   document.addEventListener('DOMContentLoaded', init);
