@@ -1,5 +1,5 @@
 /* =========================================================
-   SHOWARMA TIME — ORDER TAKING & NORMAL BILLING MODULE
+   SHOWARMA TIME — ORDER TAKING, BILLING & LIVE KITCHEN SYNC
 ========================================================= */
 
 window.OrderModule = (function () {
@@ -36,6 +36,16 @@ window.OrderModule = (function () {
       .reduce((sum, c) => sum + c.qty, 0);
   }
 
+  function findCategoryOfItem(itemId) {
+    const cats = Storage.getCategories();
+    for (const c of cats) {
+      if (c.items.some((i) => i.id === itemId)) {
+        return { catId: c.id, catName: c.name };
+      }
+    }
+    return { catId: 'others', catName: "Other's" };
+  }
+
   function addItem(item, variantLabel, price) {
     if (window.App) App.beep(760);
     const key = variantLabel ? `${item.id}__${variantLabel}` : `${item.id}`;
@@ -44,6 +54,7 @@ window.OrderModule = (function () {
     if (existing) {
       existing.qty += 1;
     } else {
+      const catInfo = findCategoryOfItem(item.id);
       cart.push({
         key: key,
         id: item.id,
@@ -51,7 +62,9 @@ window.OrderModule = (function () {
         variant: variantLabel || '',
         price: Number(price),
         qty: 1,
-        img: item.img
+        img: item.img,
+        catId: catInfo.catId,
+        catName: catInfo.catName
       });
     }
 
@@ -73,7 +86,6 @@ window.OrderModule = (function () {
     if (window.App) App.beep(580);
     document.getElementById('cartOrderType').innerText = orderType;
 
-    // Reset active pay button visual
     document.querySelectorAll('#cartModal [data-pay]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.pay === payMode);
     });
@@ -203,7 +215,10 @@ window.OrderModule = (function () {
         variant: c.variant,
         price: c.price,
         qty: c.qty,
-        total: c.price * c.qty
+        total: c.price * c.qty,
+        img: c.img,
+        catId: c.catId,
+        catName: c.catName
       })),
       total: total
     };
@@ -211,6 +226,11 @@ window.OrderModule = (function () {
     const orders = Storage.getOrders();
     orders.unshift(newOrder);
     Storage.saveOrders(orders);
+
+    // LIVE KITCHEN SYNC
+    if (window.SyncModule) {
+      SyncModule.pushOrder(newOrder);
+    }
 
     document.getElementById('printSlipArea').innerHTML = buildSlipHTML(newOrder);
 
